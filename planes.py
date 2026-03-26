@@ -23,7 +23,12 @@ def angle_rad(a,b):
 def schmid_factor(load_dir,glide_plane,glide_dir):
     if not (len(load_dir) == len(glide_plane)== len(glide_dir)):
         raise ValueError("Vectors must be of same length!")
-    return ((scalar_product(load_dir,glide_plane)/(vec_len(load_dir)*vec_len(glide_plane)))*(scalar_product(load_dir,glide_dir)/(vec_len(load_dir)*vec_len(glide_dir))))
+    value = ((scalar_product(load_dir,glide_plane)/(vec_len(load_dir)*vec_len(glide_plane)))*(scalar_product(load_dir,glide_dir)/(vec_len(load_dir)*vec_len(glide_dir))))
+    if value < 0:
+        returnvalue = 0
+    else:
+        returnvalue = value
+    return returnvalue
 
 def plane_basis(a):
     a = np.array(a, dtype=float)
@@ -148,7 +153,7 @@ def generate_distinct_planes(hkl):
 
     return sorted(planes)
 
-def do_the_maths(view_direction,plane,direction):
+def do_the_maths(view_direction,plane,direction,plane_perp,dir_colinear):
     list_planes = generate_distinct_planes(plane)
     list_directions = generate_distinct_planes(direction)
 
@@ -159,18 +164,19 @@ def do_the_maths(view_direction,plane,direction):
         valid_dirs = []
 
         for d in list_directions:
-            if scalar_product(plane,d) == 0:
+            if dir_colinear == False and scalar_product(plane,d) == 0 and scalar_product(view_direction,d) != 1:
+                valid_dirs.append(d)
+            elif dir_colinear == True and scalar_product(plane,d) == 0:
                 valid_dirs.append(d)
 
         plane_dict[plane] = valid_dirs
 
-    #print(plane_dict)
-
     possible_planes = []
     for planes in range(len(plane_dict)):
-        #if scalar_product(view_direction,list(plane_dict)[planes]) == 0:
-        #    possible_planes.append(list(plane_dict)[planes])
-        possible_planes.append(list(plane_dict)[planes])
+        if plane_perp == True and scalar_product(view_direction,list(plane_dict)[planes]) == 0:
+            possible_planes.append(list(plane_dict)[planes])
+        elif plane_perp == False:
+            possible_planes.append(list(plane_dict)[planes])
 
     all_outputs = []
 
@@ -202,7 +208,14 @@ def do_the_maths(view_direction,plane,direction):
 
     final_final_output.sort(key=lambda x: x[1], reverse=True)
 
-    return final_final_output
+    unique = []
+    seen = set()
+    for entry in final_final_output:
+        if entry not in seen:
+            unique.append(entry)
+            seen.add(entry)
+
+    return unique
 
 def run_calculation():
     try:
@@ -219,9 +232,12 @@ def run_calculation():
         y = int(entry_y.get())
         z = int(entry_z.get())
 
+        plane_perp = button_plane_perp.get()
+        dir_colinear =  button_dir_colinear.get()
+
         # --- YOUR LOGIC HERE ---
         # Replace this with your own function
-        result = do_the_maths((x,y,z),(h,k,l),(u,v,w))
+        result = do_the_maths((x,y,z),(h,k,l),(u,v,w), plane_perp, dir_colinear)
 
         # --- DISPLAY OUTPUT ---
         output.delete("1.0", tk.END)
@@ -239,6 +255,8 @@ root.title("Input Tool")
 
 frame = ttk.Frame(root, padding=10)
 frame.grid()
+button_plane_perp = tk.BooleanVar()
+button_dir_colinear = tk.BooleanVar()
 
 # Plane input
 ttk.Label(frame, text="Twinning plane").grid(row=0, column=0, columnspan=3)
@@ -284,12 +302,15 @@ entry_x.insert(0, "1")
 entry_y.insert(0, "1")
 entry_z.insert(0, "0")
 
+checkbox = tk.Checkbutton(frame, text="Plane perpendicular to view direction?", variable=button_plane_perp).grid(row=6, column=1)
+checkbox = tk.Checkbutton(frame, text="Twin direction can be colinear to the view direction?", variable=button_dir_colinear).grid(row=7, column=1)
+
 # Button
 ttk.Button(frame, text="Run", command=run_calculation)\
-    .grid(row=6, column=0, columnspan=3, pady=10)
+    .grid(row=8, column=0, columnspan=3, pady=10)
 
 # Output box
 output = tk.Text(frame, width=50, height=10)
-output.grid(row=7, column=0, columnspan=3)
+output.grid(row=9, column=0, columnspan=3)
 
 root.mainloop()
