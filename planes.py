@@ -190,7 +190,19 @@ def do_the_maths(view_direction,plane,direction):
         vec = vector_to_miller(final_output[output][0])
         final_output_vec.append((vec,final_output[output][1]))
 
-    return final_output_vec
+    final_final_output = []
+
+    for plane_recalc in range(len(final_output_vec)):
+        for planes in range(len(possible_planes)):
+            plane = possible_planes[planes]
+            for possible_directions in range(len(plane_dict[plane])):
+                direction = plane_dict[plane][possible_directions]
+                output = np.round(schmid_factor(final_output_vec[plane_recalc][0],plane,direction),4)
+                final_final_output.append((final_output_vec[plane_recalc][0], output))
+
+    final_final_output.sort(key=lambda x: x[1], reverse=True)
+
+    return final_final_output
 
 def run_calculation():
     try:
