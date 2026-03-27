@@ -7,42 +7,48 @@ import math
 import tkinter as tk
 from tkinter import ttk
 
-def scalar_product(a, b):
+def check_length(a,b):
     if len(a) != len(b):
         raise ValueError("Vectors must be of same length!")
-    return sum(x * y for x, y in zip(a, b))
 
 def vec_len(a):
     return np.sqrt(sum(x**2 for x in a))
 
+def scalar_product(a, b):
+    check_length(a,b)
+    return sum(x * y for x, y in zip(a, b))
+
+def cross_product(a,b):
+    if len(a) != 3 or len(b) != 3:
+        raise ValueError("Cross product only defined for three-dimensional vectors")
+    return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+
+def cosalpha(a,b):
+    check_length(a,b)
+    return (scalar_product(a,b)/(vec_len(a)*vec_len(b)))
+
 def angle_rad(a,b):
-    if len(a) != len(b):
-        raise ValueError("Vectors must be of same length!")
-    return np.arccos((scalar_product(a,b)/(vec_len(a)*vec_len(b))))
+    check_length(a,b)
+    return np.arccos(cosalpha(a,b))
 
 def schmid_factor(load_dir,glide_plane,glide_dir):
     if not (len(load_dir) == len(glide_plane)== len(glide_dir)):
         raise ValueError("Vectors must be of same length!")
-    value = ((scalar_product(load_dir,glide_plane)/(vec_len(load_dir)*vec_len(glide_plane)))*(scalar_product(load_dir,glide_dir)/(vec_len(load_dir)*vec_len(glide_dir))))
-    if value < 0:
-        returnvalue = 0
-    else:
-        returnvalue = value
-    return returnvalue
+    return cosalpha(load_dir,glide_plane)*cosalpha(load_dir,glide_dir)
 
 def plane_basis(a):
     a = np.array(a, dtype=float)
-    a /= np.linalg.norm(a)
+    a /= vec_len(a)
 
-    # find first perpendicular vector
+    #first perpendicular vector
     if np.allclose(a, [0, 0, 1]):
         u = np.array([1, 0, 0])
     else:
-        u = np.cross(a, [0, 0, 1])
-        u /= np.linalg.norm(u)
+        u = cross_product(a, [0, 0, 1])
+        u /= vec_len(u)
 
     # second perpendicular vector
-    w = np.cross(a, u)
+    w = cross_product(a, u)
 
     return u, w
 
