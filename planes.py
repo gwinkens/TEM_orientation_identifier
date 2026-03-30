@@ -159,7 +159,7 @@ def generate_distinct_planes(hkl):
 
     return sorted(planes)
 
-def do_the_maths(view_direction,plane,direction,plane_perp,dir_colinear):
+def do_the_maths(view_direction,plane,direction,plane_perp,dir_colinear,get_reduction):
     list_planes = generate_distinct_planes(plane)
     list_directions = generate_distinct_planes(direction)
 
@@ -199,7 +199,7 @@ def do_the_maths(view_direction,plane,direction,plane_perp,dir_colinear):
 
     final_output_vec = []
     for output in range(len(final_output)):
-        vec = vector_to_miller(final_output[output][0])
+        vec = vector_to_miller(final_output[output][0],max_index=get_reduction)
         final_output_vec.append((vec,final_output[output][1]))
 
     final_final_output = []
@@ -209,8 +209,8 @@ def do_the_maths(view_direction,plane,direction,plane_perp,dir_colinear):
             plane = possible_planes[planes]
             for possible_directions in range(len(plane_dict[plane])):
                 direction = plane_dict[plane][possible_directions]
-                output = np.round(schmid_factor(final_output_vec[plane_recalc][0],plane,direction),4)
-                final_final_output.append((final_output_vec[plane_recalc][0], output))
+                output = float(np.round(schmid_factor(final_output_vec[plane_recalc][0],plane,direction),4))
+                final_final_output.append((final_output_vec[plane_recalc][0], output,plane,direction))
 
     final_final_output.sort(key=lambda x: x[1], reverse=True)
 
@@ -238,12 +238,14 @@ def run_calculation():
         y = int(entry_y.get())
         z = int(entry_z.get())
 
+        get_reduction = int(entry_get_reduction.get())
+
         plane_perp = button_plane_perp.get()
         dir_colinear =  button_dir_colinear.get()
 
         # --- YOUR LOGIC HERE ---
         # Replace this with your own function
-        result = do_the_maths((x,y,z),(h,k,l),(u,v,w), plane_perp, dir_colinear)
+        result = do_the_maths((x,y,z),(h,k,l),(u,v,w), plane_perp, dir_colinear, get_reduction)
 
         # --- DISPLAY OUTPUT ---
         output.delete("1.0", tk.END)
@@ -265,7 +267,7 @@ button_plane_perp = tk.BooleanVar()
 button_dir_colinear = tk.BooleanVar()
 
 # Plane input
-ttk.Label(frame, text="Twinning plane").grid(row=0, column=0, columnspan=3)
+ttk.Label(frame, text="Twinning plane family").grid(row=0, column=0, columnspan=3)
 
 entry_h = ttk.Entry(frame, width=5)
 entry_k = ttk.Entry(frame, width=5)
@@ -280,7 +282,7 @@ entry_k.insert(0, "1")
 entry_l.insert(0, "1")
 
 # Direction input
-ttk.Label(frame, text="Twinning direction").grid(row=2, column=0, columnspan=3)
+ttk.Label(frame, text="Twinning direction family").grid(row=2, column=0, columnspan=3)
 
 entry_u = ttk.Entry(frame, width=5)
 entry_v = ttk.Entry(frame, width=5)
@@ -308,15 +310,21 @@ entry_x.insert(0, "1")
 entry_y.insert(0, "1")
 entry_z.insert(0, "0")
 
-checkbox = tk.Checkbutton(frame, text="Plane perpendicular to view direction?", variable=button_plane_perp).grid(row=6, column=1)
-checkbox = tk.Checkbutton(frame, text="Twin direction can be colinear to the view direction?", variable=button_dir_colinear).grid(row=7, column=1)
+ttk.Label(frame, text="Limit for Miller indices").grid(row=6, column=0, columnspan=3)
+
+entry_get_reduction = ttk.Entry(frame, width=5)
+entry_get_reduction.grid(row=7, column=1)
+entry_get_reduction.insert(0, "5")
+
+checkbox = tk.Checkbutton(frame, text="Plane perpendicular to view direction?", variable=button_plane_perp).grid(row=8, column=1)
+checkbox = tk.Checkbutton(frame, text="Twin direction can be colinear to the view direction?", variable=button_dir_colinear).grid(row=9, column=1)
 
 # Button
 ttk.Button(frame, text="Run", command=run_calculation)\
-    .grid(row=8, column=0, columnspan=3, pady=10)
+    .grid(row=10, column=0, columnspan=3, pady=10)
 
 # Output box
 output = tk.Text(frame, width=50, height=10)
-output.grid(row=9, column=0, columnspan=3)
+output.grid(row=11, column=0, columnspan=3)
 
 root.mainloop()
