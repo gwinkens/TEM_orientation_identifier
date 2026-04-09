@@ -123,18 +123,18 @@ def do_the_maths(view_direction,plane,direction,plane_perp,dir_colinear,max_inde
             directions = find_directions(plane,view_direction,list_directions,dir_colinear)
             for dir in directions:
                 for tensile in list_tensile_directions:
-                    schmid = float(np.round(schmid_factor(tensile,plane,direction),4))
+                    schmid = float(np.round(schmid_factor(tensile,plane,dir),4))
                     possible_system.append((plane,dir,tensile,schmid))
         elif plane_perp == False:
             directions = find_directions(plane,view_direction,list_directions,dir_colinear)
             for dir in directions:
                 for tensile in list_tensile_directions:
-                    schmid = float(np.round(schmid_factor(tensile,plane,direction),4))
+                    schmid = float(np.round(schmid_factor(tensile,plane,dir),4))
                     possible_system.append((plane,dir,tensile,schmid))
 
     possible_system.sort(key=lambda x: x[3], reverse=True)
 
-    final_output = possible_system[:10]
+    final_output = possible_system[:50]
 
     return final_output
 
