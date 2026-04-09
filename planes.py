@@ -179,7 +179,7 @@ button_plane_perp = tk.BooleanVar()
 button_dir_colinear = tk.BooleanVar()
 
 # Plane input
-ttk.Label(frame, text="Twinning plane family").grid(row=0, column=0, columnspan=3)
+ttk.Label(frame, text="Deformation plane family").grid(row=0, column=0, columnspan=3)
 
 entry_h = ttk.Entry(frame, width=5)
 entry_k = ttk.Entry(frame, width=5)
@@ -194,7 +194,7 @@ entry_k.insert(0, "1")
 entry_l.insert(0, "1")
 
 # Direction input
-ttk.Label(frame, text="Twinning direction family").grid(row=2, column=0, columnspan=3)
+ttk.Label(frame, text="Burgers vector family").grid(row=2, column=0, columnspan=3)
 
 entry_u = ttk.Entry(frame, width=5)
 entry_v = ttk.Entry(frame, width=5)
@@ -229,7 +229,7 @@ entry_get_reduction.grid(row=7, column=1)
 entry_get_reduction.insert(0, "5")
 
 checkbox = tk.Checkbutton(frame, text="Plane perpendicular to view direction?", variable=button_plane_perp).grid(row=8, column=1)
-checkbox = tk.Checkbutton(frame, text="Twin direction can be colinear to the view direction?", variable=button_dir_colinear).grid(row=9, column=1)
+checkbox = tk.Checkbutton(frame, text="Burgers vector can be colinear to the view direction?", variable=button_dir_colinear).grid(row=9, column=1)
 
 # Button
 ttk.Button(frame, text="Run", command=run_calculation)\
