@@ -5,12 +5,7 @@ from math import gcd
 import tkinter as tk
 from tkinter import ttk
 
-def check_length(a,b):
-    if len(a) != len(b):
-        raise ValueError("Vectors must be of same length!")
-
 def cosalpha(a,b):
-    check_length(a,b)
     return (np.dot(a,b)/(np.linalg.norm(a)*np.linalg.norm(b)))
 
 def schmid_factor(load_dir,glide_plane,glide_dir):
