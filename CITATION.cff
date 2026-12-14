@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "TEM orientation identifier"
+abstract: "A small programme to identify the optimal orientation of samples for in-situ TEM mechanical testing: from the view direction and the deformation plane and direction, it calculates the glide systems with the highest Schmid factors and exports inputs and results as NeXus HDF5 files."
+authors:
+  - family-names: Winkens
+    given-names: Georg
+    affiliation: "Forschungszentrum Jülich"
+    orcid: "https://orcid.org/0000-0003-0758-1306"
+# license: MIT   # TODO: the repository has no LICENSE file yet; add one and set its SPDX identifier here
+version: 1.0.0
+repository-code: "https://github.com/gwinkens/TEM_orientation_identifier"
+keywords:
+  - in-situ TEM
+  - crystallography
+  - Schmid factor
+  - crystal orientation
+  - NeXus

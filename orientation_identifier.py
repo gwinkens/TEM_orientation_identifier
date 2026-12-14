@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import filedialog, simpledialog, ttk
 
 import crystallography as cr
 from nexus_export import export_hdf5
@@ -96,8 +96,10 @@ class ModeTab(ttk.Frame):
                                                  filetypes=[("HDF5 (NeXus)", "*.h5"), ("All files", "*")])
         if not file_name:
             return
+        sample = simpledialog.askstring("Sample", "Name of the sample (optional, e.g. as in PASTA-ELN):",
+                                        parent=self)
         try:
-            export_hdf5(file_name, **self.export_data)
+            export_hdf5(file_name, **self.export_data, sample=sample)
         except OSError as e:
             self.set_status(f"Export failed: {e}")
         else:
