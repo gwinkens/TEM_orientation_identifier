@@ -259,7 +259,7 @@ class SchmidSingleTab(ModeTab):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("TEM Orientation Identifier")
+        self.title("Schmid Factor calculations")
         self.geometry("720x680")
 
         notebook = ttk.Notebook(self)
